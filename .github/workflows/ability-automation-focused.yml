@@ -45,3 +45,26 @@ jobs:
         run: |
           node scripts/audit-ability-catalog.js > runtime-catalog-audit.json
           node -e 'const r=require("./runtime-catalog-audit.json"); console.log(JSON.stringify({scope:r.catalogScope,base:r.inventory.baseCards,supplement:r.inventory.supplementCards,user:r.inventory.userCards,cards:r.cardRecords,blankText:r.inventory.blankTextCards,abilities:r.abilityBlocks,compiled:r.compiled,unsupported:r.unsupported,invalid:r.invalidCompiled.length},null,2))'
+  full-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run repository regression suite
+        run: |
+          mkdir -p .card-pipeline
+          set -o pipefail
+          node --test --test-concurrency=4 --test-reporter=tap > .card-pipeline/automation-regression.tap
+      - name: Print regression summary
+        if: always()
+        run: tail -n 24 .card-pipeline/automation-regression.tap
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ability-automation-regression-log
+          path: .card-pipeline/automation-regression.tap
