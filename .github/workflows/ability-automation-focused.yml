@@ -1,0 +1,47 @@
+name: Ability automation focused checks
+on:
+  pull_request:
+    branches: [codex/standard-ride-deck]
+    paths:
+      - 'app.js'
+      - 'ability-engine.js'
+      - 'ability-definitions.js'
+      - 'ability-call-over-pending-window.test.js'
+      - 'scripts/runtime-catalog*.js'
+      - 'scripts/audit-ability-catalog.js'
+      - 'assets/cards/*catalog-data.js'
+      - 'assets/cards/cards.js'
+      - 'index.html'
+      - '.github/workflows/ability-automation-focused.yml'
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /app.js
+            /index.html
+            /ability-engine.js
+            /ability-definitions.js
+            /ability-call-over-pending-window.test.js
+            /scripts/runtime-catalog.js
+            /scripts/runtime-catalog.test.js
+            /scripts/audit-ability-catalog.js
+            /assets/cards/cards.js
+            /assets/cards/catalog-data.js
+            /assets/cards/official-catalog-data.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check app.js
+      - run: node --test scripts/runtime-catalog.test.js ability-call-over-pending-window.test.js
+      - name: Audit full runtime card population
+        run: |
+          node scripts/audit-ability-catalog.js > runtime-catalog-audit.json
+          node -e 'const r=require("./runtime-catalog-audit.json"); console.log(JSON.stringify({scope:r.catalogScope,base:r.inventory.baseCards,supplement:r.inventory.supplementCards,user:r.inventory.userCards,cards:r.cardRecords,blankText:r.inventory.blankTextCards,abilities:r.abilityBlocks,compiled:r.compiled,unsupported:r.unsupported,invalid:r.invalidCompiled.length},null,2))'

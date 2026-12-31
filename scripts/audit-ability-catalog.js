@@ -5,11 +5,14 @@ const path = require("node:path");
 const vm = require("node:vm");
 const { execFileSync } = require("node:child_process");
 const { createHash } = require("node:crypto");
+const { loadRuntimeCatalog } = require("./runtime-catalog.js");
 const engine = require("../ability-engine.js");
 engine.registerAbilityDefinitions(require("../ability-definitions.js"));
 const catalogCache = new Map();
 const auditCache = new WeakMap();
 
+// Legacy base-only loader. Preserve existing queue IDs and fixtures until the
+// coordinator performs an explicit runtime-catalog migration.
 function loadCatalog(root = path.resolve(__dirname, "..")) {
   const resolvedRoot = path.resolve(root);
   if (catalogCache.has(resolvedRoot)) return catalogCache.get(resolvedRoot);
@@ -107,8 +110,12 @@ function auditCatalog(cards, parseAbilities = engine.parseCardAbilitiesCached) {
 
 if (require.main === module) {
   try {
-    const report = auditCatalog(loadCatalog());
-    console.log(JSON.stringify(report, null, 2));
+    const args = process.argv.slice(2);
+    if (args.some(arg => arg !== "--base-only")) throw new Error("Usage: node scripts/audit-ability-catalog.js [--base-only]");
+    const baseOnly = args.includes("--base-only");
+    const runtime = baseOnly ? null : loadRuntimeCatalog();
+    const report = auditCatalog(runtime ? runtime.cards : loadCatalog());
+    console.log(JSON.stringify({ catalogScope: baseOnly ? "base-only-legacy" : "browser-collectible-catalog", ...(runtime ? { inventory: runtime.inventory } : { warning: "Legacy base-only audit; not full website completion." }), ...report }, null, 2));
     if (report.invalidCompiled.length) process.exitCode = 1;
   } catch (error) {
     console.error(`Ability catalog audit failed: ${error.message}`);
@@ -116,4 +123,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { loadCatalog, auditCatalog };
+module.exports = { loadCatalog, loadRuntimeCatalog, auditCatalog };

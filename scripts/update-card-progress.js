@@ -24,7 +24,9 @@ const cardIdsFullyVerified = new Set(evidence.filter(record => record.status ===
 const report = {
   generatedAt: new Date().toISOString(),
   catalogSnapshot: manifest.catalogSnapshot,
-  catalogSource: "scripts/audit-ability-catalog.js (local catalog file or committed HEAD snapshot)",
+  catalogSource: "scripts/audit-ability-catalog.js (local base catalog file or committed HEAD snapshot)",
+  catalogScope: "base-only-legacy",
+  scopeWarning: "This generated ledger preserves existing card/ability assignments. It excludes official supplement and alternate-art entries. Run the default runtime audit for complete browser-catalog counts; never report this ledger as whole-site completion until the coordinator migrates the registry.",
   cards: {
     imported: audit.cardRecords,
     parsed: audit.cardsParsed,

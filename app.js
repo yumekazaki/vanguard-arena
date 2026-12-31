@@ -1102,7 +1102,7 @@ function queueAbilityPrompts(eventName,side,subjectUid=null,eventContext={}){
 function queueMovedCardAbility(instance,side,eventName,zone="rear-left",eventContext={}){
     if(!match||!instance)return;window.VanguardAbilityEngine.removeHarmonyAssociationsForInstance(match,instance.uid);
     if(Number(match.effectResolutionDepth||0)>0){(match.deferredAbilityEvents||=[]).push({kind:"movement",instance,side,eventName,zone,eventContext});return}
-    const player=match.players[side],eventType=({drop:"card.moved",retire:"card.retired",bind:"card.bound",discard:"card.discarded",move:"card.moved",soulMove:"card.moved",damageLeave:"card.moved",damagePlace:"card.damage_moved"})[eventName];if(!eventType)return;
+    const wasCollecting=Boolean(match.collectingAbilityTriggers),player=match.players[side],eventType=({drop:"card.moved",retire:"card.retired",bind:"card.bound",discard:"card.discarded",move:"card.moved",soulMove:"card.moved",damageLeave:"card.moved",damagePlace:"card.damage_moved"})[eventName];if(!eventType)return;
     const previousLocation=eventContext.previousLocation||zone,currentLocation=eventContext.currentLocation||({drop:"drop",retire:"drop",bind:"bind",discard:"drop",damageLeave:"drop",damagePlace:"damage",soulMove:"soul"})[eventName];
     const gameEvent=window.VanguardAbilityEngine.createGameEvent(match,{eventId:eventContext.eventId,type:eventType,actingPlayerId:eventContext.actingPlayerId||player.playerId||side,turnPlayerId:eventContext.turnPlayerId||match.players[match.side]?.playerId||match.side,sourceCardInstanceId:instance.uid,sourceOwnerPlayerId:instance.ownerPlayerId||player.playerId,sourceControllerPlayerId:instance.controllerPlayerId||player.playerId,subjectCardInstanceId:instance.uid,subjectOwnerPlayerId:instance.ownerPlayerId||player.playerId,subjectControllerPlayerId:instance.controllerPlayerId||player.playerId,previousLocation,currentLocation,reason:eventContext.reason||eventContext.discardReason||null,discardReason:eventContext.discardReason||eventContext.reason||null,calledGUnitCardId:eventContext.calledGUnitCardId||null,calledGUnitInstanceId:eventContext.calledGUnitInstanceId||null,calledGUnitCardName:eventContext.calledGUnitCardName||null,circle:previousLocation,battleId:eventContext.battleId||match.pendingAttack?.battleId||null,attackingUnitInstanceId:eventContext.attackingUnitInstanceId||null,attackingUnitAttackCount:eventContext.attackingUnitAttackCount,phase:phases[match.phase]?.toLowerCase()||null,timingWindow:eventContext.timingWindow||eventName,before:eventContext.before||null,sourcePowerByCardInstanceId:eventContext.sourcePowerByCardInstanceId||null,after:eventContext.after||null});
     if(!window.VanguardAbilityEngine.claimGameEvent(match,gameEvent.eventId))return;
@@ -1119,7 +1119,8 @@ function queueMovedCardAbility(instance,side,eventName,zone="rear-left",eventCon
         queueOneAbility(triggerSide,source,ability,context);
       }
     }
-    match.collectingAbilityTriggers=false;
+    match.collectingAbilityTriggers=wasCollecting;
+    if(wasCollecting)return;
     const immediate=(match.pendingAbilities||[]).filter(x=>x.resolveAfterEventScan);match.pendingAbilities=(match.pendingAbilities||[]).filter(x=>!x.resolveAfterEventScan);flushCollectedAbilityTriggers(immediate)
   }
   function flushCollectedAbilityTriggers(immediate){const queue=match.pendingAbilities||[],state={pendingAbility:match.pendingAbility,pendingAbilities:[...queue,...immediate]},handled=new Set();for(const pending of immediate){if(handled.has(pending))continue;const group=window.VanguardAbilityEngine.simultaneousAbilityGroup(state,pending);if(group.length>1&&pending.side==="bot"&&!online.role){for(const item of group){handled.add(item);if(item.resolveAfterEventScan){delete item.resolveAfterEventScan;resolveAbility(item)}}}else if(group.length>1){for(const item of group){handled.add(item);if(item.resolveAfterEventScan){delete item.resolveAfterEventScan;item.orderChoiceRequired=true;queue.push(item)}}}else{delete pending.resolveAfterEventScan;resolveAbility(pending)}}showNextAbilityPrompt()}
@@ -1738,9 +1739,30 @@ if(deckDropStep&&!x.effectSourceZone)$("#ability-accept").disabled=true;if(rideS
     const zones=["rear-left","rear-right","rear-back-left","rear-back-center","rear-back-right",...Array.from({length:player.accelZones||0},(_,i)=>`accel-${i+1}`)],zone=zones[index];
     if(!zone||!isUnitCard(cardMap.get(instance?.cardId)))return false;
     const displaced=player.rear[index]||null;
-    if(displaced){player.rear[index]=null;player.drop.push(displaced);addLog(`${cardMap.get(displaced.cardId)?.name||"The Rear-Guard"} was called over and sent to Drop.`);queueMovedCardAbility(displaced,side,"retire",zone,{placementUid:instance.uid,placementZone:zone});}
-    player.rear[index]={...instance,rested:false};
-    queueAbilityPrompts("place",side,instance.uid,{...eventContext,zone,displacedUid:displaced?.uid||null});
+    if(!displaced){
+      player.rear[index]={...instance,rested:false};
+      queueAbilityPrompts("place",side,instance.uid,{...eventContext,zone,displacedUid:null});
+      return true;
+    }
+    // A call over an occupied circle must finish before any resulting prompt
+    // or deterministic AUTO resolves. Keep both exact events in one check window.
+    const wasCollecting=Boolean(match.collectingAbilityTriggers);
+    match.callWindowSequence=(Number(match.callWindowSequence)||0)+1;
+    const simultaneousWindowId=eventContext.simultaneousWindowId||`${match.matchId}:call-over:${match.callWindowSequence}`;
+    match.collectingAbilityTriggers=true;
+    try{
+      player.rear[index]=null;
+      player.drop.push(displaced);
+      addLog(`${cardMap.get(displaced.cardId)?.name||"The Rear-Guard"} was called over and sent to Drop.`);
+      queueMovedCardAbility(displaced,side,"retire",zone,{placementUid:instance.uid,placementZone:zone,simultaneousWindowId});
+      player.rear[index]={...instance,rested:false};
+      queueAbilityPrompts("place",side,instance.uid,{...eventContext,zone,displacedUid:displaced.uid,simultaneousWindowId});
+    }finally{match.collectingAbilityTriggers=wasCollecting}
+    if(!wasCollecting&&!Number(match.effectResolutionDepth||0)){
+      const immediate=(match.pendingAbilities||[]).filter(item=>item.resolveAfterEventScan);
+      match.pendingAbilities=(match.pendingAbilities||[]).filter(item=>!item.resolveAfterEventScan);
+      flushCollectedAbilityTriggers(immediate);
+    }
     return true;
   }
   function rearColumn(zone){if(zone==="vanguard"||["rear-back-center","rear-3"].includes(zone))return"center";if(["rear-left","rear-back-left","rear-0","rear-2"].includes(zone))return"left";if(["rear-right","rear-back-right","rear-1","rear-4"].includes(zone))return"right";if(String(zone).startsWith("accel-"))return String(zone);return null}
