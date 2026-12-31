@@ -2764,10 +2764,14 @@
     const definition = ability?.definition, effects = definition?.effects || [], trigger = ability?.trigger;
     const printed = String(definition?.printedText || ability?.printedText || "").replace(/\s+/g, " ").trim();
     const exactText = /^AUTO: When this unit is rode upon, if you went second, draw a card\.(?: \((?:You will be prompted to get the "Energy Generator" crest upon ride\.|Hold TAB to view the related card\.)\))*$/i.test(printed);
+    const exactOfficialImport = printed === "[AUTO]:When this unit is rode upon, if you went second, draw a card." &&
+      /^official-/.test(String(definition?.cardId || "")) &&
+      definition?.source?.cardTextVerification === "official-catalog-import-reviewed" &&
+      definition?.source?.dataset === "Bushiroad official card list";
     return ability?.kind === "AUTO" && definition?.kind === "AUTO" &&
       definition?.source?.patternId === "auto-rode-upon-second-player-draw-v1" &&
       String(ability.cardId) === String(definition.cardId) && String(ability.id) === String(definition.id) &&
-      String(ability.id).startsWith(`${String(definition.cardId)}:`) && exactText &&
+      String(ability.id).startsWith(`${String(definition.cardId)}:`) && (exactText || exactOfficialImport) &&
       trigger?.status === "recognized-trigger" && trigger.eventType === "card.ridden" && trigger.subject === "event-target" &&
       JSON.stringify(trigger.circles || []) === JSON.stringify(["vanguard"]) &&
       JSON.stringify(definition.requiredLocation || []) === JSON.stringify(["vanguard"]) &&

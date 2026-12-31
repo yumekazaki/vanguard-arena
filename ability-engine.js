@@ -6415,7 +6415,7 @@
   let abilityKeywordCache = new WeakMap();
   function hasAbilityKeyword(cardOrAbilities, keyword) {
     const expected=String(keyword||"").trim().toLowerCase();if(!expected)return false;
-    if (typeof cardOrAbilities === "string" || typeof cardOrAbilities === "number") return (cardAbilityKeywordIndex.get(String(cardOrAbilities)) || []).includes(expected);
+    if (typeof cardOrAbilities === "string" || typeof cardOrAbilities === "number") return (cardAbilityKeywordIndex.get(String(cardOrAbilities)) || []).includes(expected) || (expected === "sentinel" && (abilityDefinitionsByCardId.get(String(cardOrAbilities)) || []).some(definition => definition.kind === "CONT" && definition.source?.patternId === "cont-sentinel-keyword-v1" && (definition.keywords || []).includes("sentinel")));
     if(!Array.isArray(cardOrAbilities)&&cardOrAbilities&&typeof cardOrAbilities==="object"){if(getCardAbilityKeywords(cardOrAbilities).includes(expected))return true;let cached=abilityKeywordCache.get(cardOrAbilities);if(!cached){cached=new Map();abilityKeywordCache.set(cardOrAbilities,cached)}if(cached.has(expected))return cached.get(expected);const result=parseCardAbilities(cardOrAbilities).some(ability=>(ability.definition?.keywords||[]).some(value=>String(typeof value==="string"?value:value?.name||"").trim().toLowerCase()===expected));cached.set(expected,result);return result}
     return Array.isArray(cardOrAbilities)&&cardOrAbilities.some(ability=>(ability.definition?.keywords||[]).some(value=>String(typeof value==="string"?value:value?.name||"").trim().toLowerCase()===expected));
   }
@@ -6478,5 +6478,143 @@
     if (subject === "boosted-unit") return event.boostedCardInstanceId === abilitySourceInstanceId;
     if (subject === "any") return true;
     return false;
+  }
+
+  // Exact official-import skill batches. Only the recorded card/index and full printed text
+  // activate these shared handlers; unrelated sibling abilities remain unsupported.
+  {
+    const officialCoreFamilies = [
+      { family: "ride", printedText: "[AUTO]:When this unit is rode upon, if you went second, draw a card.", rows: [
+        ["official-dz-bt11-092en",0,"DZ-BT11/092EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT11/092EN&expansion=246&view=text"],
+        ["official-dz-bt11-111en",0,"DZ-BT11/111EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT11/111EN&expansion=246&view=text"],
+        ["official-dz-bt11-ex25en",0,"DZ-BT11/EX25EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT11/EX25EN&expansion=246&view=text"],
+        ["official-dz-bt11-ex26en",0,"DZ-BT11/EX26EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT11/EX26EN&expansion=246&view=text"],
+        ["official-dz-lbt02-091en",0,"DZ-LBT02/091EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-LBT02/091EN&expansion=247&view=text"],
+        ["official-dz-lbt02-093en",0,"DZ-LBT02/093EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-LBT02/093EN&expansion=247&view=text"],
+        ["official-dz-bt12-074en",0,"DZ-BT12/074EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT12/074EN&expansion=248&view=text"],
+        ["official-dz-bt12-075en",0,"DZ-BT12/075EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT12/075EN&expansion=248&view=text"],
+        ["official-dz-bt12-085en",0,"DZ-BT12/085EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT12/085EN&expansion=248&view=text"],
+        ["official-dz-bt12-111en",0,"DZ-BT12/111EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT12/111EN&expansion=248&view=text"],
+        ["official-dz-tb02-127en",0,"DZ-TB02/127EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TB02/127EN&expansion=249&view=text"],
+        ["official-dz-tb02-145en",0,"DZ-TB02/145EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TB02/145EN&expansion=249&view=text"],
+        ["official-dz-tb02-151en",0,"DZ-TB02/151EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TB02/151EN&expansion=249&view=text"],
+        ["official-dz-bt13-112en",0,"DZ-BT13/112EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT13/112EN&expansion=252&view=text"],
+        ["official-dz-bt13-127en",0,"DZ-BT13/127EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT13/127EN&expansion=252&view=text"],
+        ["official-dz-bt13-135en",0,"DZ-BT13/135EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT13/135EN&expansion=252&view=text"],
+        ["official-dz-bt13-140en",0,"DZ-BT13/140EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT13/140EN&expansion=252&view=text"],
+        ["official-dz-bt13-150en",0,"DZ-BT13/150EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT13/150EN&expansion=252&view=text"],
+        ["official-dz-bt13-ex21en",0,"DZ-BT13/EX21EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT13/EX21EN&expansion=252&view=text"],
+        ["official-dz-bt13-ex22en",0,"DZ-BT13/EX22EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT13/EX22EN&expansion=252&view=text"],
+        ["official-dz-bt14-080en",0,"DZ-BT14/080EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT14/080EN&expansion=255&view=text"],
+        ["official-dz-bt14-089en",0,"DZ-BT14/089EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT14/089EN&expansion=255&view=text"],
+        ["official-dz-bt14-098en",0,"DZ-BT14/098EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT14/098EN&expansion=255&view=text"],
+        ["official-dz-bt14-107en",0,"DZ-BT14/107EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT14/107EN&expansion=255&view=text"],
+        ["official-dz-bt14-113en",0,"DZ-BT14/113EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT14/113EN&expansion=255&view=text"],
+        ["official-dz-bt14-125en",0,"DZ-BT14/125EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT14/125EN&expansion=255&view=text"],
+        ["official-dz-ss15-15thsp04en",0,"DZ-SS15/15thSP04EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-SS15/15thSP04EN&expansion=256&view=text"],
+        ["official-dz-ss15-15thsp12en",0,"DZ-SS15/15thSP12EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-SS15/15thSP12EN&expansion=256&view=text"],
+        ["official-dz-bt15-077en",0,"DZ-BT15/077EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT15/077EN&expansion=257&view=text"],
+        ["official-dz-bt15-085en",0,"DZ-BT15/085EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT15/085EN&expansion=257&view=text"],
+        ["official-dz-bt15-092en",0,"DZ-BT15/092EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT15/092EN&expansion=257&view=text"],
+        ["official-dz-tbp01-069en",0,"DZ-TBP01/069EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TBP01/069EN&expansion=258&view=text"],
+        ["official-dz-tbp01-072en",0,"DZ-TBP01/072EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TBP01/072EN&expansion=258&view=text"],
+        ["official-dz-tbp01-075en",0,"DZ-TBP01/075EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TBP01/075EN&expansion=258&view=text"],
+        ["official-dz-tbp01-078en",0,"DZ-TBP01/078EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TBP01/078EN&expansion=258&view=text"],
+        ["official-dz-tbp01-081en",0,"DZ-TBP01/081EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TBP01/081EN&expansion=258&view=text"],
+        ["official-dz-tbp01-084en",0,"DZ-TBP01/084EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TBP01/084EN&expansion=258&view=text"],
+        ["official-dz-tbp01-087en",0,"DZ-TBP01/087EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TBP01/087EN&expansion=258&view=text"],
+        ["official-dz-tbp01-090en",0,"DZ-TBP01/090EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TBP01/090EN&expansion=258&view=text"],
+        ["official-dz-bt16-080en",0,"DZ-BT16/080EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT16/080EN&expansion=259&view=text"],
+        ["official-dz-bt16-089en",0,"DZ-BT16/089EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT16/089EN&expansion=259&view=text"],
+        ["official-dz-bt16-098en",0,"DZ-BT16/098EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT16/098EN&expansion=259&view=text"],
+        ["official-dz-bt16-105en",0,"DZ-BT16/105EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT16/105EN&expansion=259&view=text"],
+        ["official-dz-bt16-106en",0,"DZ-BT16/106EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT16/106EN&expansion=259&view=text"],
+        ["official-dz-bt16-116en",0,"DZ-BT16/116EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT16/116EN&expansion=259&view=text"],
+        ["official-dz-bt16-125en",0,"DZ-BT16/125EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT16/125EN&expansion=259&view=text"],
+        ["official-dz-bt10-075en",0,"DZ-BT10/075EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT10/075EN&expansion=244&view=text"],
+        ["official-dz-bt10-084en",0,"DZ-BT10/084EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT10/084EN&expansion=244&view=text"],
+        ["official-dz-bt10-111en",0,"DZ-BT10/111EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT10/111EN&expansion=244&view=text"],
+        ["official-dz-bt10-120en",0,"DZ-BT10/120EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT10/120EN&expansion=244&view=text"],
+        ["official-dz-bt09-073en",0,"DZ-BT09/073EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT09/073EN&expansion=242&view=text"],
+        ["official-dz-bt09-088en",0,"DZ-BT09/088EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT09/088EN&expansion=242&view=text"],
+        ["official-dz-bt09-097en",0,"DZ-BT09/097EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT09/097EN&expansion=242&view=text"],
+        ["official-dz-bt09-105en",0,"DZ-BT09/105EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT09/105EN&expansion=242&view=text"],
+        ["official-dz-bt09-ex04en",0,"DZ-BT09/EX04EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT09/EX04EN&expansion=242&view=text"],
+        ["official-dz-bt09-ex18en",0,"DZ-BT09/EX18EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT09/EX18EN&expansion=242&view=text"],
+        ["official-dz-ss05-032en",0,"DZ-SS05/032EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-SS05/032EN&expansion=236&view=text"],
+        ["official-dz-ss05-077en",0,"DZ-SS05/077EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-SS05/077EN&expansion=236&view=text"],
+        ["official-dz-ss14-004en",0,"DZ-SS14/004EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-SS14/004EN&expansion=254&view=text"],
+        ["official-dz-ss13-004en",0,"DZ-SS13/004EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-SS13/004EN&expansion=253&view=text"]
+      ] },
+      { family: "sentinel", printedText: "[CONT]:Sentinel (You may only have up to four cards with \"[CONT]:Sentinel\" in a deck)", rows: [
+        ["official-dz-tb01-050en",0,"DZ-TB01/050EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TB01/050EN&expansion=245&view=text"],
+        ["official-dz-tb01-051en",0,"DZ-TB01/051EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TB01/051EN&expansion=245&view=text"],
+        ["official-dz-tb01-058en",0,"DZ-TB01/058EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TB01/058EN&expansion=245&view=text"],
+        ["official-dz-tb01-064en",0,"DZ-TB01/064EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TB01/064EN&expansion=245&view=text"],
+        ["official-dz-bt11-ex24en",0,"DZ-BT11/EX24EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT11/EX24EN&expansion=246&view=text"],
+        ["official-dz-ss15-lg34en",0,"DZ-SS15/LG34EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-SS15/LG34EN&expansion=256&view=text"],
+        ["official-dz-bt15-057en",0,"DZ-BT15/057EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT15/057EN&expansion=257&view=text"],
+        ["official-dz-tbp01-091aen",0,"DZ-TBP01/091aEN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TBP01/091aEN&expansion=258&view=text"],
+        ["official-dz-bt16-ex36en",0,"DZ-BT16/EX36EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT16/EX36EN&expansion=259&view=text"],
+        ["official-dz-ss05-098en",0,"DZ-SS05/098EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-SS05/098EN&expansion=236&view=text"],
+        ["official-dz-ss05-099en",0,"DZ-SS05/099EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-SS05/099EN&expansion=236&view=text"],
+        ["official-dz-ss05-100en",0,"DZ-SS05/100EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-SS05/100EN&expansion=236&view=text"],
+        ["official-dz-ss05-101en",0,"DZ-SS05/101EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-SS05/101EN&expansion=236&view=text"],
+        ["official-dz-ss05-102en",0,"DZ-SS05/102EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-SS05/102EN&expansion=236&view=text"],
+        ["official-dz-ss05-cr30en",1,"DZ-SS05/CR30EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-SS05/CR30EN&expansion=236&view=text"],
+        ["official-dz-ss12-019en",0,"DZ-SS12/019EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-SS12/019EN&expansion=251&view=text"],
+        ["official-dz-ss11-011en",0,"DZ-SS11/011EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-SS11/011EN&expansion=250&view=text"],
+        ["official-dz-ss14-012en",0,"DZ-SS14/012EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-SS14/012EN&expansion=254&view=text"],
+        ["official-dz-ss13-012en",0,"DZ-SS13/012EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-SS13/012EN&expansion=253&view=text"]
+      ] },
+      { family: "sentinel", printedText: "[CONT]:Sentinel (You may only have up to four cards with sentinel in a deck)", rows: [
+        ["official-dz-lbt02-064en",0,"DZ-LBT02/064EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-LBT02/064EN&expansion=247&view=text"],
+        ["official-dz-tb02-065en",0,"DZ-TB02/065EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TB02/065EN&expansion=249&view=text"],
+        ["official-dz-bt13-078en",0,"DZ-BT13/078EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT13/078EN&expansion=252&view=text"],
+        ["official-dz-bt13-083en",0,"DZ-BT13/083EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT13/083EN&expansion=252&view=text"],
+        ["official-dz-bt13-088en",0,"DZ-BT13/088EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT13/088EN&expansion=252&view=text"],
+        ["official-dz-bt13-093en",0,"DZ-BT13/093EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT13/093EN&expansion=252&view=text"],
+        ["official-dz-bt13-097en",0,"DZ-BT13/097EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT13/097EN&expansion=252&view=text"],
+        ["official-dz-bt13-102en",0,"DZ-BT13/102EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT13/102EN&expansion=252&view=text"],
+        ["official-dz-bt13-ex20en",0,"DZ-BT13/EX20EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT13/EX20EN&expansion=252&view=text"]
+      ] },
+      { family: "sentinel", printedText: "[CONT]:Sentinel", rows: [
+        ["official-dz-bt15-fr34en",0,"DZ-BT15/FR34EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT15/FR34EN&expansion=257&view=text"],
+        ["official-dz-ss11-019en-r",0,"DZ-SS11/019EN-R","https://en.cf-vanguard.com/cardlist/?cardno=DZ-SS11/019EN-R&expansion=250&view=text"],
+        ["official-bcs2425-vgv01",0,"BCS2425/VGV01","https://en.cf-vanguard.com/cardlist/?cardno=BCS2425/VGV01&expansion=0&view=text"],
+        ["official-bcs2425-vgv02",0,"BCS2425/VGV02","https://en.cf-vanguard.com/cardlist/?cardno=BCS2425/VGV02&expansion=0&view=text"],
+        ["official-bsf2026-vgs01a",0,"BSF2026/VGS01a","https://en.cf-vanguard.com/cardlist/?cardno=BSF2026/VGS01a&expansion=0&view=text"],
+        ["official-d-pr-1010en",0,"D-PR/1010EN","https://en.cf-vanguard.com/cardlist/?cardno=D-PR/1010EN&expansion=0&view=text"]
+      ] },
+      { family: "power", printedText: "[CONT](RC):During your turn, this unit gets [Power]+2000.", rows: [
+        ["official-dz-tb02-128en",2,"DZ-TB02/128EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TB02/128EN&expansion=249&view=text"],
+        ["official-dz-tb02-129en",2,"DZ-TB02/129EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TB02/129EN&expansion=249&view=text"],
+        ["official-dz-tb02-131en",2,"DZ-TB02/131EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TB02/131EN&expansion=249&view=text"],
+        ["official-dz-tb02-132en",2,"DZ-TB02/132EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TB02/132EN&expansion=249&view=text"],
+        ["official-dz-tb02-134en",2,"DZ-TB02/134EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TB02/134EN&expansion=249&view=text"],
+        ["official-dz-tb02-135en",2,"DZ-TB02/135EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TB02/135EN&expansion=249&view=text"],
+        ["official-dz-tb02-137en",2,"DZ-TB02/137EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TB02/137EN&expansion=249&view=text"],
+        ["official-dz-tb02-138en",2,"DZ-TB02/138EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TB02/138EN&expansion=249&view=text"],
+        ["official-dz-tb02-140en",2,"DZ-TB02/140EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TB02/140EN&expansion=249&view=text"],
+        ["official-dz-tb02-141en",2,"DZ-TB02/141EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TB02/141EN&expansion=249&view=text"]
+      ] },
+    ];
+    for (const {family, printedText, rows} of officialCoreFamilies) {
+      registerAbilityDefinitions(rows.map(([cardId, index, officialCardNumber, officialReference]) => {
+        const id = `${cardId}:${index}`;
+        const base = {id, cardId, printedText, choicesReviewed: true, costsReviewed: true, conditionsReviewed: true,
+          source: {dataset: "Bushiroad official card list", officialCardNumber, officialReference,
+            cardTextVerification: "official-catalog-import-reviewed"}};
+        if (family === "ride") return {...base, kind: "AUTO", requiredLocation: ["vanguard"],
+          source: {...base.source, patternId: "auto-rode-upon-second-player-draw-v1", review: "Exact imported AUTO. The controller of the prior Vanguard draws only when going second."},
+          trigger: {status: "recognized-trigger", eventType: "card.ridden", subject: "event-target", circles: ["vanguard"]},
+          conditions: [{type: "controller-went-second"}], effects: [{op: "draw", count: 1}]};
+        if (family === "sentinel") return {...base, kind: "CONT", keywords: ["sentinel"],
+          source: {...base.source, patternId: "cont-sentinel-keyword-v1", review: "Exact imported passive Sentinel keyword, not the separate guarding ability."}};
+        return {...base, kind: "CONT", requiredLocation: ["rear-guard"],
+          source: {...base.source, patternId: "cont-rc-own-turn-power-v1", review: "Exact imported RC continuous power, limited to its controller turn."},
+          effects: [{op: "continuous-power", target: "source", amount: 2000, duration: "continuous", condition: {op: "controller-turn"}}]};
+      }));
+    }
   }
   return Object.freeze({ createCardInstance, recordFightRide, recordOpponentTriggerCheck, clearOpponentTriggerFacts, locateCardInstance, countGenerationBreakUnits, parseCardAbilities, parseCardAbilitiesCached, getCardNames, getControllerMemoryCards, getCardClans, cardHasName, cardsShareName, cardHasAbilityKeyword, cardHasLimitBreakFourAbility, parseAbilityCosts, parseAbilityConditions, evaluateAbilityConditions, evaluateEffectCondition, canPayAbilityCosts, evaluateAutoCostPayment, registerAbilityDefinitions, getReviewedAbilityDefinitionsForCard, registerCardAbilityKeywordIndex, getCardAbilityKeywords, compileVanguardTopFiveKeywordSearchDefinition, compileAutoVanguardPlacementTopSevenTwoNameSearchDefinition, compileAutoVanguardPlacementTopSevenNameFragmentSearchDefinition, compileActRcSoulBlastThreeDrawDefinition, compileAutoRcPlacementChooseFriendlyPowerDefinition, compileRearGuardVanguardAttackSacrificeDrawPowerDefinition, compileContinuousNamedVanguardKeywordGrantDefinition, compileConditionalClanOnlyIdentityDefinition, compileBreakRideAbilityDefinition, createBreakRideGrantedAbility, createTemporaryGrantedAbility, getBreakRideSpec: cardId => { const spec=getBreakRideSpec(cardId); return spec ? JSON.parse(JSON.stringify(spec)) : null; }, compilePacificaSoulCycleDefinition, compileActDamageZoneAngelFeatherVanguardPowerDefinition, compileCrestFrontRowFaceUpGZonePowerDefinition, compileCrestNamedOriginalPowerDefinition, resolveCrestAbilityCardId, compileOwnAttackStepPowerCriticalDefinition, compileOrderZoneAttackedBindInsteadDefinition, EFFECT_HANDLERS, validateEffectProgram, resolveEffectProgram, evaluateContinuousEffects, evaluateContinuousAbilityKeywords, evaluateContinuousRestrictions, evaluateContinuousAbilitySuppression, hasUsedDivineSkillThisFight, evaluateContinuousShieldEffects, evaluateStrideCostGrade, evaluateContinuousGrade, expireTurnModifiers, compileAutoTrigger, isManuallyActivatable, autoAbilityReadiness, canActivateManualAbility, abilityUsageKey, validateAbilityChoices, canDeclineAbility, matchesTargetFilter, eventMatchesAbilityTrigger, GAME_EVENT_TYPES, createGameEvent, createRideGameEvent, claimGameEvent, claimAbilityTrigger, validateRemoteRequest, validateRemoteActionRequest, canResolveAbilitySource, abilitySourceZoneAtResolution, payAbilityCosts, validateAbilityDecision, promotePendingAbilityForPlayer, simultaneousAbilityGroup, projectPendingAbilitiesForSide, claimRemoteRequest, eventSubjectMatches, recordAttackCount, getAttackCount, getPlayerAttackCount, getTotalAttackCountThisTurn, retireHollowedUnitsAtTurnEnd, retireChargingUnitsAtBattleEnd, hasLegalAbilityTargets, hasAbilityKeyword, hasActiveVanguardLimitBreakEnabler, canRideCard, canCallCard, createHarmonyAssociation, isCardInHarmony, expireHarmonyAssociations, removeHarmonyAssociationsForInstance, prunePendingAbilitiesWithConsumedUsage, compileDragontreeGcRetireToSoulShieldDefinition, createDragontreeGcGrantedRetireToSoulAbility, compileGuardianCircleOpponentGradeShieldDefinition, compileAutoRcPlacementNamedDropCallDefinition, compileAutoVanguardStridePowerDefinition, compileRodeUponNamedVanguardDrawCrestDefinition, compileRideSourceTopSevenTwoNameSearchDefinition, compileEndPhaseRcNamedSearchDefinition });});
