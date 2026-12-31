@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "scope": "browser-collectible-catalog",
+  "measuredAt": "2026-12-31T22:58:14Z",
+  "sourceCommit": "5f341414f15d71f07401dd2d56a883c09adf02ca",
+  "githubActionsRun": "https://github.com/yumekazaki/vanguard-arena/actions/runs/53051969225",
+  "cards": {
+    "base": 14022,
+    "supplement": 2524,
+    "user": 5,
+    "total": 16551,
+    "blankText": 101
+  },
+  "abilities": {
+    "parsed": 21019,
+    "compiled": 4765,
+    "compiledPercent": 22.67,
+    "unsupportedOrUnreviewed": 16254,
+    "invalidCompiled": 0
+  },
+  "focusedTests": {
+    "passed": 9,
+    "failed": 0
+  },
+  "fullSuite": "not measured by this run",
+  "note": "Read-only measured snapshot; not a verification manifest or assignment queue. Non-icon rule mechanics and source-blank entries require further review."
+}
