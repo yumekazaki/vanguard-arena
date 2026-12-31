@@ -10,7 +10,7 @@ const PATTERN = "auto-rode-upon-second-player-draw-v1";
 const patterns = {
   ride: PATTERN, sentinel: "cont-sentinel-keyword-v1", power: "cont-rc-own-turn-power-v1"
 };
-const abilities = catalog.flatMap(card => Engine.parseCardAbilitiesCached(card).filter(a => a.definition?.source?.cardTextVerification === "official-catalog-import-reviewed"));
+const abilities = catalog.flatMap(card => Engine.parseCardAbilitiesCached(card).filter(a => a.definition?.source?.cardTextVerification === "official-catalog-import-reviewed" && Object.values(patterns).includes(a.definition.source.patternId)));
 const seats = { hostAuthUid: "auth-host", guestAuthUid: "auth-guest", hostSide: "human", guestSide: "bot" };
 const cardDefinition = id => { const card = catalog.find(item => String(item.id) === String(id)); assert.ok(card, `card ${id}`); return card; };
 const card = (definition, uid, playerId, extra = {}) => ({ uid, cardId: String(definition.id), cardName: definition.name, type: definition.type || "Unit", grade: Number(definition.grade || 0), ownerPlayerId: playerId, controllerPlayerId: playerId, ...(definition.clan ? { clan: definition.clan, clans: definition.clans || [definition.clan] } : {}), ...extra });

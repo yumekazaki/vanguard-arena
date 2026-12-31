@@ -1461,10 +1461,12 @@
     return isExactVanguardPlacementCounterSoulDrawAbility(ability)&&event?.type==="card.placed"&&Boolean(event.eventId)&&event.sourceCardInstanceId===source?.uid&&event.cardInstanceId===source?.uid&&event.subjectCardInstanceId===source?.uid&&event.previousLocation==="hand"&&event.currentLocation==="vanguard"&&event.circle==="vanguard"&&located?.zone==="vanguard"&&player?.vanguard?.uid===source?.uid&&located.controllerPlayerId===actorPlayerId&&player?.playerId===actorPlayerId&&event.subjectOwnerPlayerId===located.ownerPlayerId&&event.sourceOwnerPlayerId===located.ownerPlayerId&&event.subjectControllerPlayerId===actorPlayerId&&event.sourceControllerPlayerId===actorPlayerId;
   }
   function isExactDiscardSelfOptionalSoulAbility(ability) {
-    const ids = new Set(["cfa-10174", "cfa-6865", "cfa-8590", "cfa-12815", "cfa-13992"]);
+    const ids = new Set(["cfa-10174", "cfa-6865", "cfa-8590", "cfa-12815", "cfa-13992",
+      "official-dz-bt11-042en", "official-dz-lbt02-040en", "official-dz-lbt02-059en", "official-dz-lbt02-085en", "official-dz-lbt02-fr37en", "official-dz-bt12-027en", "official-dz-bt13-085en", "official-dz-ss15-re14en", "official-dz-bt10-041en"]);
     const cardId = String(ability?.cardId || ""), definition = ability?.definition;
     const printed = String(definition?.printedText || ability?.printedText || "").replace(/\s+/g, " ").trim();
-    const expectedText = ["cfa-12815", "cfa-13992"].includes(cardId)
+    const imported = cardId.startsWith("official-");
+    const expectedText = imported ? "[AUTO]:When this card is discarded from hand during your turn, you may put this card into soul." : ["cfa-12815", "cfa-13992"].includes(cardId)
       ? "AUTO: When this card is discarded from hand during your turn, you may put this card into soul."
       : "AUTO: When this card is discarded from hand during your turn, you may put this card into your soul.";
     const official = {
@@ -1473,7 +1475,7 @@
     }[cardId];
     return ids.has(cardId) && ability?.id === `${cardId}:0` && ability.kind === "AUTO" && definition?.kind === "AUTO" &&
       definition.source?.patternId === "auto-hand-discard-self-optional-to-soul-v1" &&
-      printed === expectedText && (!official || (definition.source?.dataset === "Bushiroad official card list" && definition.source?.officialTextVerified === true && definition.source?.officialCardNumber === official.number && definition.source?.officialReference === official.reference)) &&
+      printed === expectedText && (!imported || (definition.source?.dataset === "Bushiroad official card list" && definition.source?.cardTextVerification === "official-catalog-import-reviewed")) && (!official || (definition.source?.dataset === "Bushiroad official card list" && definition.source?.officialTextVerified === true && definition.source?.officialCardNumber === official.number && definition.source?.officialReference === official.reference)) &&
       ability.trigger?.eventType === "card.discarded" && ability.trigger?.subject === "event-subject" &&
       ability.trigger?.sourceLocation === "hand" && ability.trigger?.destinationLocation === "drop" && ability.trigger?.turnRelation === "controller" &&
       JSON.stringify(ability.requiredLocation || []) === JSON.stringify(["hand"]) && definition.optional === true && ability.canDecline === true &&
@@ -2826,6 +2828,7 @@
   }
 
   const CONDITIONAL_DISCARD_GUARDIAN_CARD_IDS = new Set([
+    "official-dz-tb01-050en", "official-dz-tb01-051en", "official-dz-tb01-058en", "official-dz-tb01-064en", "official-dz-bt11-ex24en", "official-dz-ss11-011en", "official-dz-lbt02-064en", "official-dz-tb02-065en", "official-dz-bt13-078en", "official-dz-bt13-083en", "official-dz-bt13-088en", "official-dz-bt13-093en", "official-dz-bt13-097en", "official-dz-bt13-102en", "official-dz-bt13-ex20en", "official-dz-ss15-lg34en", "official-dz-bt15-057en", "official-dz-bt15-fr34en", "official-dz-tbp01-091aen", "official-dz-bt16-ex36en", "official-dz-ss05-098en", "official-dz-ss05-099en", "official-dz-ss05-100en", "official-dz-ss05-101en", "official-dz-ss05-102en", "official-d-pr-1010en",
     "cfa-8254", "cfa-8359", "cfa-8364", "cfa-8370", "cfa-8372", "cfa-8481", "cfa-8800",
     "cfa-8850", "cfa-8851", "cfa-8852", "cfa-8853", "cfa-8854", "cfa-9154", "cfa-9905",
     "cfa-9909", "cfa-9910", "cfa-10040", "cfa-10186", "cfa-10191", "cfa-10196", "cfa-10201",
@@ -4471,7 +4474,7 @@
     return ability?.kind === "AUTO" && definition?.kind === "AUTO" &&
       definition?.source?.patternId === "auto-gc-protect-then-conditional-discard-v1" &&
       CONDITIONAL_DISCARD_GUARDIAN_CARD_IDS.has(cardId) && String(ability.cardId) === cardId &&
-      /^AUTO:\s*When this unit is put on GC, choose one of your units, and it cannot be hit until end of that battle\. If your hand has two or more cards, choose a card from (?:your )?hand, and discard it\.$/i.test(printed) &&
+      (/^AUTO:\s*When this unit is put on GC, choose one of your units, and it cannot be hit until end of that battle\. If your hand has two or more cards, choose a card from (?:your )?hand, and discard it\.$/i.test(printed) || (cardId.startsWith("official-") && definition.source?.cardTextVerification === "official-catalog-import-reviewed" && /^\[AUTO\]:When this unit is put on \(GC\), choose one of your units, and it cannot be hit until end of that battle\. If your hand has two or more cards, choose a card from (?:your )?hand, and discard it\.$/.test(printed))) &&
       ability.trigger?.status === "recognized-trigger" && ability.trigger.eventType === "card.placed" &&
       ability.trigger.subject === "source" && (ability.trigger.circles || []).length === 1 && ability.trigger.circles[0] === "guardian" &&
       (ability.costs || []).length === 0 && (ability.conditions || []).length === 0 && effects.length === 2 &&
