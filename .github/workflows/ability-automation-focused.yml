@@ -7,6 +7,7 @@ on:
       - 'ability-engine.js'
       - 'ability-server-reducer.js'
       - 'ability-official-import-core-batch.test.js'
+      - 'ability-official-import-guardian-batch.test.js'
       - 'ability-definitions.js'
       - 'ability-call-over-pending-window.test.js'
       - 'scripts/runtime-catalog*.js'
@@ -32,6 +33,7 @@ jobs:
             /ability-engine.js
             /ability-server-reducer.js
             /ability-official-import-core-batch.test.js
+            /ability-official-import-guardian-batch.test.js
             /ability-definitions.js
             /ability-call-over-pending-window.test.js
             /scripts/runtime-catalog.js
@@ -45,7 +47,7 @@ jobs:
           node-version: '22'
       - run: node --check app.js
       - run: node --test scripts/runtime-catalog.test.js ability-call-over-pending-window.test.js
-      - run: node --test ability-official-import-core-batch.test.js
+      - run: node --test ability-official-import-core-batch.test.js ability-official-import-guardian-batch.test.js
       - name: Audit full runtime card population
         run: |
           node scripts/audit-ability-catalog.js > runtime-catalog-audit.json

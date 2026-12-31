@@ -6617,4 +6617,81 @@
       }));
     }
   }
+
+  // Reviewed exact official-import optional and guardian skill families.
+  {
+    const officialGuardianFamilies = [
+      {family:"guard",printedText:"[AUTO]:When this unit is put on (GC), choose one of your units, and it cannot be hit until end of that battle. If your hand has two or more cards, choose a card from hand, and discard it.",rows:[
+        ["official-dz-tb01-050en",1,"DZ-TB01/050EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TB01/050EN&expansion=245&view=text"],
+        ["official-dz-tb01-051en",1,"DZ-TB01/051EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TB01/051EN&expansion=245&view=text"],
+        ["official-dz-tb01-058en",1,"DZ-TB01/058EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TB01/058EN&expansion=245&view=text"],
+        ["official-dz-tb01-064en",1,"DZ-TB01/064EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TB01/064EN&expansion=245&view=text"],
+        ["official-dz-bt11-ex24en",1,"DZ-BT11/EX24EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT11/EX24EN&expansion=246&view=text"],
+        ["official-dz-ss11-011en",1,"DZ-SS11/011EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-SS11/011EN&expansion=250&view=text"]
+      ]},
+      {family:"soul",printedText:"[AUTO]:When this card is discarded from hand during your turn, you may put this card into soul.",rows:[
+        ["official-dz-bt11-042en",0,"DZ-BT11/042EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT11/042EN&expansion=246&view=text"],
+        ["official-dz-lbt02-040en",0,"DZ-LBT02/040EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-LBT02/040EN&expansion=247&view=text"],
+        ["official-dz-lbt02-059en",0,"DZ-LBT02/059EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-LBT02/059EN&expansion=247&view=text"],
+        ["official-dz-lbt02-085en",0,"DZ-LBT02/085EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-LBT02/085EN&expansion=247&view=text"],
+        ["official-dz-lbt02-fr37en",0,"DZ-LBT02/FR37EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-LBT02/FR37EN&expansion=247&view=text"],
+        ["official-dz-bt12-027en",0,"DZ-BT12/027EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT12/027EN&expansion=248&view=text"],
+        ["official-dz-bt13-085en",0,"DZ-BT13/085EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT13/085EN&expansion=252&view=text"],
+        ["official-dz-ss15-re14en",0,"DZ-SS15/Re14EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-SS15/Re14EN&expansion=256&view=text"],
+        ["official-dz-bt10-041en",0,"DZ-BT10/041EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT10/041EN&expansion=244&view=text"]
+      ]},
+      {family:"guard",printedText:"[AUTO]:When this unit is put on (GC), choose one of your units, and it cannot be hit until end of that battle. If your hand has two or more cards, choose a card from your hand, and discard it.",rows:[
+        ["official-dz-lbt02-064en",1,"DZ-LBT02/064EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-LBT02/064EN&expansion=247&view=text"],
+        ["official-dz-tb02-065en",1,"DZ-TB02/065EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TB02/065EN&expansion=249&view=text"],
+        ["official-dz-bt13-078en",1,"DZ-BT13/078EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT13/078EN&expansion=252&view=text"],
+        ["official-dz-bt13-083en",1,"DZ-BT13/083EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT13/083EN&expansion=252&view=text"],
+        ["official-dz-bt13-088en",1,"DZ-BT13/088EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT13/088EN&expansion=252&view=text"],
+        ["official-dz-bt13-093en",1,"DZ-BT13/093EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT13/093EN&expansion=252&view=text"],
+        ["official-dz-bt13-097en",1,"DZ-BT13/097EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT13/097EN&expansion=252&view=text"],
+        ["official-dz-bt13-102en",1,"DZ-BT13/102EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT13/102EN&expansion=252&view=text"],
+        ["official-dz-bt13-ex20en",1,"DZ-BT13/EX20EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT13/EX20EN&expansion=252&view=text"],
+        ["official-dz-ss15-lg34en",1,"DZ-SS15/LG34EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-SS15/LG34EN&expansion=256&view=text"],
+        ["official-dz-bt15-057en",1,"DZ-BT15/057EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT15/057EN&expansion=257&view=text"],
+        ["official-dz-bt15-fr34en",1,"DZ-BT15/FR34EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT15/FR34EN&expansion=257&view=text"],
+        ["official-dz-tbp01-091aen",1,"DZ-TBP01/091aEN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TBP01/091aEN&expansion=258&view=text"],
+        ["official-dz-bt16-ex36en",1,"DZ-BT16/EX36EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT16/EX36EN&expansion=259&view=text"],
+        ["official-dz-ss05-098en",1,"DZ-SS05/098EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-SS05/098EN&expansion=236&view=text"],
+        ["official-dz-ss05-099en",1,"DZ-SS05/099EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-SS05/099EN&expansion=236&view=text"],
+        ["official-dz-ss05-100en",1,"DZ-SS05/100EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-SS05/100EN&expansion=236&view=text"],
+        ["official-dz-ss05-101en",1,"DZ-SS05/101EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-SS05/101EN&expansion=236&view=text"],
+        ["official-dz-ss05-102en",1,"DZ-SS05/102EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-SS05/102EN&expansion=236&view=text"],
+        ["official-d-pr-1010en",1,"D-PR/1010EN","https://en.cf-vanguard.com/cardlist/?cardno=D-PR/1010EN&expansion=0&view=text"]
+      ]},
+      {family:"shield",printedText:"[CONT](GC):If your opponent's vanguard is grade 3 or greater, this unit gets [Shield]+5000.",rows:[
+        ["official-dz-bt12-003en",2,"DZ-BT12/003EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT12/003EN&expansion=248&view=text"],
+        ["official-dz-tb02-067en",1,"DZ-TB02/067EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TB02/067EN&expansion=249&view=text"],
+        ["official-dz-tb02-068en",1,"DZ-TB02/068EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TB02/068EN&expansion=249&view=text"],
+        ["official-dz-tbp01-093aen",0,"DZ-TBP01/093aEN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TBP01/093aEN&expansion=258&view=text"],
+        ["official-dz-tbp01-094aen",0,"DZ-TBP01/094aEN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TBP01/094aEN&expansion=258&view=text"],
+        ["official-d-pr-1047en",1,"D-PR/1047EN","https://en.cf-vanguard.com/cardlist/?cardno=D-PR/1047EN&expansion=251&view=text"],
+        ["official-d-pr-1049en",1,"D-PR/1049EN","https://en.cf-vanguard.com/cardlist/?cardno=D-PR/1049EN&expansion=251&view=text"],
+        ["official-d-pr-1041en",1,"D-PR/1041EN","https://en.cf-vanguard.com/cardlist/?cardno=D-PR/1041EN&expansion=250&view=text"],
+        ["official-d-pr-1043en",1,"D-PR/1043EN","https://en.cf-vanguard.com/cardlist/?cardno=D-PR/1043EN&expansion=250&view=text"]
+      ]},
+    ];
+    for (const {family, printedText, rows} of officialGuardianFamilies) {
+      registerAbilityDefinitions(rows.map(([cardId,index,officialCardNumber,officialReference]) => {
+        const id = `${cardId}:${index}`;
+        const base = {id,cardId,printedText,choicesReviewed:true,costsReviewed:true,conditionsReviewed:true,
+          source:{dataset:"Bushiroad official card list",officialCardNumber,officialReference,cardTextVerification:"official-catalog-import-reviewed"}};
+        if (family === "soul") return {...base,kind:"AUTO",optional:true,requiredLocation:["hand"],
+          trigger:{status:"recognized-trigger",eventType:"card.discarded",subject:"event-subject",sourceLocation:"hand",destinationLocation:"drop",turnRelation:"controller"},
+          conditions:[{type:"controller-turn"}],
+          source:{...base.source,patternId:"auto-hand-discard-self-optional-to-soul-v1",review:"Exact imported optional discard. Only the exact discarded source may move from Drop to Soul on its owner's turn."},
+          effects:[{op:"move-source-to-soul",target:"source",from:"drop"}]};
+        if (family === "shield") return {...base,kind:"CONT",requiredLocation:["guardian"],
+          source:{...base.source,patternId:"cont-gc-opponent-grade-shield-v1",review:"Exact imported continuous guardian shield, against an opposing grade three or greater Vanguard."},
+          effects:[{op:"continuous-shield",target:"source",amount:5000,duration:"continuous",condition:{op:"opponent-vanguard-grade-at-least",grade:3}}]};
+        return {...base,kind:"AUTO",trigger:{status:"recognized-trigger",eventType:"card.placed",subject:"source",circles:["guardian"]},
+          source:{...base.source,patternId:"auto-gc-protect-then-conditional-discard-v1",review:"Exact imported guardian protection then conditional discard. Only the defending player chooses their own discard, if required."},
+          effects:[{op:"protect-target",target:"chosen",duration:"battle",requiresAttackedTarget:true,targetFilter:{controller:"source-controller",cardType:"unit",mustBeAttacked:true}},
+            {op:"discard-from-hand",target:"controller",count:1,condition:{op:"hand-count-at-least",count:2}}]};
+      }));
+    }
+  }
   return Object.freeze({ createCardInstance, recordFightRide, recordOpponentTriggerCheck, clearOpponentTriggerFacts, locateCardInstance, countGenerationBreakUnits, parseCardAbilities, parseCardAbilitiesCached, getCardNames, getControllerMemoryCards, getCardClans, cardHasName, cardsShareName, cardHasAbilityKeyword, cardHasLimitBreakFourAbility, parseAbilityCosts, parseAbilityConditions, evaluateAbilityConditions, evaluateEffectCondition, canPayAbilityCosts, evaluateAutoCostPayment, registerAbilityDefinitions, getReviewedAbilityDefinitionsForCard, registerCardAbilityKeywordIndex, getCardAbilityKeywords, compileVanguardTopFiveKeywordSearchDefinition, compileAutoVanguardPlacementTopSevenTwoNameSearchDefinition, compileAutoVanguardPlacementTopSevenNameFragmentSearchDefinition, compileActRcSoulBlastThreeDrawDefinition, compileAutoRcPlacementChooseFriendlyPowerDefinition, compileRearGuardVanguardAttackSacrificeDrawPowerDefinition, compileContinuousNamedVanguardKeywordGrantDefinition, compileConditionalClanOnlyIdentityDefinition, compileBreakRideAbilityDefinition, createBreakRideGrantedAbility, createTemporaryGrantedAbility, getBreakRideSpec: cardId => { const spec=getBreakRideSpec(cardId); return spec ? JSON.parse(JSON.stringify(spec)) : null; }, compilePacificaSoulCycleDefinition, compileActDamageZoneAngelFeatherVanguardPowerDefinition, compileCrestFrontRowFaceUpGZonePowerDefinition, compileCrestNamedOriginalPowerDefinition, resolveCrestAbilityCardId, compileOwnAttackStepPowerCriticalDefinition, compileOrderZoneAttackedBindInsteadDefinition, EFFECT_HANDLERS, validateEffectProgram, resolveEffectProgram, evaluateContinuousEffects, evaluateContinuousAbilityKeywords, evaluateContinuousRestrictions, evaluateContinuousAbilitySuppression, hasUsedDivineSkillThisFight, evaluateContinuousShieldEffects, evaluateStrideCostGrade, evaluateContinuousGrade, expireTurnModifiers, compileAutoTrigger, isManuallyActivatable, autoAbilityReadiness, canActivateManualAbility, abilityUsageKey, validateAbilityChoices, canDeclineAbility, matchesTargetFilter, eventMatchesAbilityTrigger, GAME_EVENT_TYPES, createGameEvent, createRideGameEvent, claimGameEvent, claimAbilityTrigger, validateRemoteRequest, validateRemoteActionRequest, canResolveAbilitySource, abilitySourceZoneAtResolution, payAbilityCosts, validateAbilityDecision, promotePendingAbilityForPlayer, simultaneousAbilityGroup, projectPendingAbilitiesForSide, claimRemoteRequest, eventSubjectMatches, recordAttackCount, getAttackCount, getPlayerAttackCount, getTotalAttackCountThisTurn, retireHollowedUnitsAtTurnEnd, retireChargingUnitsAtBattleEnd, hasLegalAbilityTargets, hasAbilityKeyword, hasActiveVanguardLimitBreakEnabler, canRideCard, canCallCard, createHarmonyAssociation, isCardInHarmony, expireHarmonyAssociations, removeHarmonyAssociationsForInstance, prunePendingAbilitiesWithConsumedUsage, compileDragontreeGcRetireToSoulShieldDefinition, createDragontreeGcGrantedRetireToSoulAbility, compileGuardianCircleOpponentGradeShieldDefinition, compileAutoRcPlacementNamedDropCallDefinition, compileAutoVanguardStridePowerDefinition, compileRodeUponNamedVanguardDrawCrestDefinition, compileRideSourceTopSevenTwoNameSearchDefinition, compileEndPhaseRcNamedSearchDefinition });});
