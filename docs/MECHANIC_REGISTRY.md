@@ -1,0 +1,17 @@
+# Mechanics map — pointers, not a second registry
+
+The existing compiled definitions, pattern IDs, audit, queue and verification manifest are canonical. Generate mechanic coverage from the current scripts; do not maintain duplicate thousands-of-record JSON files. These are the inspected entry points and intended review boundaries, not a declaration that every family is complete.
+
+| Family | Existing entry points / evidence | Remaining gating work |
+|---|---|---|
+| Catalog + exact text | assets/cards/catalog-data.js, official-catalog-data.js, card-authoritative-* metadata; scripts/audit-ability-catalog.js | Reconcile loader with runtime sources; verify missing text, release scope and permissions. |
+| Structured definitions + events | ability-engine.js, ability-definitions.js, exact patternId; ability-event-identity-snapshot.test.js | Complete event families (including call-over, cause/provenance), location history, scope; reject ambiguous text. |
+| AUTO queue/check timing | app.js queueAbilityPrompts/queueMovedCardAbility/flushCollectedAbilityTriggers/showNextAbilityPrompt/chooseAbilityResolutionOrder; trusted reducer; ability-auto-mandatory-cost-eligibility.test.js | General check timing, simultaneous ordering, optional/mandatory, eligibility transitions, continuation and dedup across both paths. |
+| Manual ACT and usage | app.js eligibleActivatedAbilities/showAbilityMenu, ability-engine.js, server reducer, ability-usage-authority.test.js | Legal off-field windows, exact source, usage/format, same decision workflow; no hover-only. |
+| Costs, targeting and selection | app.js renderAbilityCostChoices/renderAbilityEffectChoices, resolveReviewedAbility; shared effect operations and server allowlist | Parameterize private top-N, deck search, unit/circle, costs incl. G-zone, multi-step continuations. Main's arena-ability-choice.js is useful; reconcile, don't overwrite. |
+| CONT and rule actions | existing continuous power/shield/grade/critical and keywords, card-ability-keywords.js, server restrictions | Recalculate applicable static modifiers; verify granted abilities, replacement, delayed, attachment and format-specific cases. |
+| Online authority | match-authority-client.js, match-bootstrap.js, match-initializer.js, match-state-projection.js, ability-server-reducer.js, supabase/functions/match-worker/, SQL v1–v5 | Authorized real catalog, canonical initialization, two-client command cutover, projections/reconnect, and live validation. |
+| Device UI | arena-mobile-interface.js/css, arena-hand.js, existing app dialogs, main's arena-phase-assist.js | Preserve click/tap/controller accessibility, correct modal and hand continuity, real device matrix. |
+| Evidence + coordination | scripts/build-ability-work-queue.js, build-ability-work-registry.js, claim-ability-batch.js, integrate-ability-contribution.js, record-ability-test-evidence.js, promote-fully-verified-cards.js | Reconcile baseline and claims; preserve stable IDs and evidence; generate fresh results. |
+
+On collaboration, scripts/build-ability-category-inventory.js and build-ability-keyword-index.js already support category/keyword triage; scripts/unsupported-ability-patterns.js groups candidate text. Use exact reviewed pattern ID for runtime reuse, never convert a similarity bucket into verified support. New shared effect operations require typed parameter validation, exact owner/controller, cost/effect order, duration, client + server tests before applying to multiple cards.
