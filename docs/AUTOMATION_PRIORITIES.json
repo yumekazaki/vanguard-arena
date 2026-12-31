@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "auditDate": "2026-12-31",
+  "purpose": "System dependency priorities only; existing ability-work registry and remote claims remain authoritative for per-card assignments.",
+  "tasks": [
+    {
+      "id": "P0-BASELINE",
+      "status": "blocked-until-reconciled",
+      "scope": "Reconcile main and collaboration, primary local changes, claims, open PRs and integration branch; publish clean baseline.",
+      "dependsOn": [],
+      "acceptance": "No loss of either branch's changes; exact published SHA; no overlapping ownership; reproducible checks."
+    },
+    {
+      "id": "P0-CATALOG",
+      "status": "required",
+      "scope": "Audit runtime base + official supplement, stable IDs, blank text, reprints, Orders/triggers; fix shared loader parity and regenerate counts.",
+      "dependsOn": [
+        "P0-BASELINE"
+      ],
+      "acceptance": "Exact runtime inventory, verified source and release scope, evidence migrated without inflation."
+    },
+    {
+      "id": "P0-TEST-QUEUE",
+      "status": "required",
+      "scope": "Fresh suite/digest, preserve existing evidence, freeze and reconcile remote claims and contribution reservations, regenerate queue.",
+      "dependsOn": [
+        "P0-BASELINE",
+        "P0-CATALOG"
+      ],
+      "acceptance": "One owner per whole-card scope; fresh measured reports and published current handoff."
+    },
+    {
+      "id": "P1-CHECK-TIMING",
+      "status": "needs-implementation-audit",
+      "scope": "Shared event identity, legal zones, check timing, simultaneous mandatory/optional AUTO and continuations.",
+      "dependsOn": [
+        "P0-TEST-QUEUE"
+      ],
+      "acceptance": "Positive/negative exact event, source, both-seat, order and nested trigger tests."
+    },
+    {
+      "id": "P1-DECISIONS",
+      "status": "needs-implementation-audit",
+      "scope": "Unify cost/choice prompts and deterministic continuations using existing browser/reducer components.",
+      "dependsOn": [
+        "P0-TEST-QUEUE"
+      ],
+      "acceptance": "Private look/search, cost, target, reorder, G-flip, resume and UI regression tests."
+    },
+    {
+      "id": "P1-AUTHORITY",
+      "status": "blocked-on-catalog-authorization-and-staging",
+      "scope": "Canonical initialization/command flow, projections, deployment in staging, live two-seat/reconnect validation; safe legacy compatibility.",
+      "dependsOn": [
+        "P0-TEST-QUEUE"
+      ],
+      "acceptance": "Authorized server catalog, tested staging DB, no host-only authority or private leakage."
+    },
+    {
+      "id": "P2-FAMILIES",
+      "status": "awaiting-baseline",
+      "scope": "Claim nonoverlapping dependency-ready groups using existing registry; exact repeated patterns first; near-complete whole-card lane.",
+      "dependsOn": [
+        "P0-TEST-QUEUE"
+      ],
+      "acceptance": "Exact reviewed definitions, focused tests, serial integration and strict promotion; blocked families wait for their specific shared dependencies."
+    },
+    {
+      "id": "P3-COMPLETION",
+      "status": "pending",
+      "scope": "Remaining specialized mechanics, official text/errata, all siblings, fresh full suite and actual desktop/mobile/PlayStation online testing.",
+      "dependsOn": [
+        "P1-CHECK-TIMING",
+        "P1-DECISIONS",
+        "P1-AUTHORITY",
+        "P2-FAMILIES"
+      ],
+      "acceptance": "Complete reconciled supported catalog without unsupported/manual fallback, verified exact evidence and live checks."
+    }
+  ]
+}
