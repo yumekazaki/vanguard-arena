@@ -6694,4 +6694,47 @@
       }));
     }
   }
+
+  // Exact imported boost-close and dual-circle continuous power/shield families.
+  {
+    const importedBattleFamilies = [
+      {family:"boost",printedText:"[AUTO](RC):At the end of the battle this unit boosted, [COST][put this unit into soul], choose one of your units, and it gets [Power]+2000 until end of turn.",rows:[
+        ["official-dz-lbt02-tgr04en",0,"DZ-LBT02/TGR04EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-LBT02/TGR04EN&expansion=247&view=text"],
+        ["official-dz-tb02-066en",1,"DZ-TB02/066EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-TB02/066EN&expansion=249&view=text"],
+        ["official-dz-bt13-056en",0,"DZ-BT13/056EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT13/056EN&expansion=252&view=text"],
+        ["official-dz-bt13-059en",0,"DZ-BT13/059EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT13/059EN&expansion=252&view=text"],
+        ["official-dz-bt13-062en",0,"DZ-BT13/062EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT13/062EN&expansion=252&view=text"],
+        ["official-dz-bt13-065en",0,"DZ-BT13/065EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT13/065EN&expansion=252&view=text"],
+        ["official-dz-bt13-068en",0,"DZ-BT13/068EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT13/068EN&expansion=252&view=text"],
+        ["official-d-pr-1045en",1,"D-PR/1045EN","https://en.cf-vanguard.com/cardlist/?cardno=D-PR/1045EN&expansion=251&view=text"],
+        ["official-d-pr-1039en",1,"D-PR/1039EN","https://en.cf-vanguard.com/cardlist/?cardno=D-PR/1039EN&expansion=250&view=text"],
+        ["official-d-pr-796en",1,"D-PR/796EN","https://en.cf-vanguard.com/cardlist/?cardno=D-PR/796EN&expansion=0&view=text"],
+        ["official-d-pr-799en",1,"D-PR/799EN","https://en.cf-vanguard.com/cardlist/?cardno=D-PR/799EN&expansion=0&view=text"]
+      ]},
+      {family:"damage",printedText:"[CONT](RC)/(GC):If your damage zone has four or more cards, this unit gets [Power]+10000/[Shield]+10000. (Active on opponent's turn too)",rows:[
+        ["official-dz-bt10-067en",0,"DZ-BT10/067EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT10/067EN&expansion=244&view=text"],
+        ["official-dz-bt10-076en",0,"DZ-BT10/076EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT10/076EN&expansion=244&view=text"],
+        ["official-dz-bt10-085en",0,"DZ-BT10/085EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT10/085EN&expansion=244&view=text"],
+        ["official-dz-bt10-095en",0,"DZ-BT10/095EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT10/095EN&expansion=244&view=text"],
+        ["official-dz-bt10-103en",0,"DZ-BT10/103EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT10/103EN&expansion=244&view=text"],
+        ["official-dz-bt10-112en",0,"DZ-BT10/112EN","https://en.cf-vanguard.com/cardlist/?cardno=DZ-BT10/112EN&expansion=244&view=text"]
+      ]},
+    ];
+    for (const {family,printedText,rows} of importedBattleFamilies) {
+      registerAbilityDefinitions(rows.map(([cardId,index,officialCardNumber,officialReference])=>{
+        const id=`${cardId}:${index}`;
+        const base={id,cardId,printedText,choicesReviewed:true,costsReviewed:true,conditionsReviewed:true,
+          source:{dataset:"Bushiroad official card list",officialCardNumber,officialReference,cardTextVerification:"official-catalog-import-reviewed"}};
+        if(family==="boost")return {...base,kind:"AUTO",optional:true,requiredLocation:["rear-guard"],
+          trigger:{status:"recognized-trigger",eventType:"battle.close-step",subject:"booster",circles:[]},costs:[{type:"source-to-soul",count:1}],
+          source:{...base.source,patternId:"auto-boosted-battle-close-source-to-soul-power-v1",review:"Exact printed booster end-of-battle timing. The exact source pays its Soul cost; the controller selects a legal friendly unit."},
+          effects:[{op:"modify-power-target",target:"chosen",amount:2000,duration:"turn",targetFilter:{controller:"source-controller",cardType:"unit"}}]};
+        const condition={op:"controller-damage-at-least",count:4};
+        return {...base,kind:"CONT",requiredLocation:["rear-guard","guardian"],
+          source:{...base.source,patternId:"cont-rc-gc-damage-threshold-power-shield-v1",review:"Exact four-damage condition; power on RC and shield on GC, active on either turn."},
+          effects:[{op:"continuous-power",target:"source",amount:10000,duration:"continuous",location:"rear-guard",condition},
+            {op:"continuous-shield",target:"source",amount:10000,duration:"continuous",location:"guardian",condition}]};
+      }));
+    }
+  }
   return Object.freeze({ createCardInstance, recordFightRide, recordOpponentTriggerCheck, clearOpponentTriggerFacts, locateCardInstance, countGenerationBreakUnits, parseCardAbilities, parseCardAbilitiesCached, getCardNames, getControllerMemoryCards, getCardClans, cardHasName, cardsShareName, cardHasAbilityKeyword, cardHasLimitBreakFourAbility, parseAbilityCosts, parseAbilityConditions, evaluateAbilityConditions, evaluateEffectCondition, canPayAbilityCosts, evaluateAutoCostPayment, registerAbilityDefinitions, getReviewedAbilityDefinitionsForCard, registerCardAbilityKeywordIndex, getCardAbilityKeywords, compileVanguardTopFiveKeywordSearchDefinition, compileAutoVanguardPlacementTopSevenTwoNameSearchDefinition, compileAutoVanguardPlacementTopSevenNameFragmentSearchDefinition, compileActRcSoulBlastThreeDrawDefinition, compileAutoRcPlacementChooseFriendlyPowerDefinition, compileRearGuardVanguardAttackSacrificeDrawPowerDefinition, compileContinuousNamedVanguardKeywordGrantDefinition, compileConditionalClanOnlyIdentityDefinition, compileBreakRideAbilityDefinition, createBreakRideGrantedAbility, createTemporaryGrantedAbility, getBreakRideSpec: cardId => { const spec=getBreakRideSpec(cardId); return spec ? JSON.parse(JSON.stringify(spec)) : null; }, compilePacificaSoulCycleDefinition, compileActDamageZoneAngelFeatherVanguardPowerDefinition, compileCrestFrontRowFaceUpGZonePowerDefinition, compileCrestNamedOriginalPowerDefinition, resolveCrestAbilityCardId, compileOwnAttackStepPowerCriticalDefinition, compileOrderZoneAttackedBindInsteadDefinition, EFFECT_HANDLERS, validateEffectProgram, resolveEffectProgram, evaluateContinuousEffects, evaluateContinuousAbilityKeywords, evaluateContinuousRestrictions, evaluateContinuousAbilitySuppression, hasUsedDivineSkillThisFight, evaluateContinuousShieldEffects, evaluateStrideCostGrade, evaluateContinuousGrade, expireTurnModifiers, compileAutoTrigger, isManuallyActivatable, autoAbilityReadiness, canActivateManualAbility, abilityUsageKey, validateAbilityChoices, canDeclineAbility, matchesTargetFilter, eventMatchesAbilityTrigger, GAME_EVENT_TYPES, createGameEvent, createRideGameEvent, claimGameEvent, claimAbilityTrigger, validateRemoteRequest, validateRemoteActionRequest, canResolveAbilitySource, abilitySourceZoneAtResolution, payAbilityCosts, validateAbilityDecision, promotePendingAbilityForPlayer, simultaneousAbilityGroup, projectPendingAbilitiesForSide, claimRemoteRequest, eventSubjectMatches, recordAttackCount, getAttackCount, getPlayerAttackCount, getTotalAttackCountThisTurn, retireHollowedUnitsAtTurnEnd, retireChargingUnitsAtBattleEnd, hasLegalAbilityTargets, hasAbilityKeyword, hasActiveVanguardLimitBreakEnabler, canRideCard, canCallCard, createHarmonyAssociation, isCardInHarmony, expireHarmonyAssociations, removeHarmonyAssociationsForInstance, prunePendingAbilitiesWithConsumedUsage, compileDragontreeGcRetireToSoulShieldDefinition, createDragontreeGcGrantedRetireToSoulAbility, compileGuardianCircleOpponentGradeShieldDefinition, compileAutoRcPlacementNamedDropCallDefinition, compileAutoVanguardStridePowerDefinition, compileRodeUponNamedVanguardDrawCrestDefinition, compileRideSourceTopSevenTwoNameSearchDefinition, compileEndPhaseRcNamedSearchDefinition });});
