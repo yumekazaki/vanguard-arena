@@ -2862,7 +2862,8 @@
     "cfa-9626": { text: "AUTO: When this unit intercepts, if your opponent’s vanguard is grade 3 or greater, this unit gets shield +10000 until end of that battle.", condition: { type: "opponent-vanguard-grade-at-least", count: 3 } },
     "cfa-9738": { text: "AUTO: When this unit intercepts, if your damage zone has three or more cards, this unit gets shield +10000 until the end of that battle.", condition: { type: "controller-damage-count-at-least", count: 3 } }
   });
-  const SECOND_ATTACK_INTERCEPT_SHIELD_CARD_IDS = new Set(["cfa-10188", "cfa-10444", "cfa-9685", "cfa-9687", "cfa-9688", "cfa-9689", "cfa-9690"]);
+  const SECOND_ATTACK_INTERCEPT_SHIELD_CARD_IDS = new Set([
+    "official-d-pr-970en", "official-d-pr-972en", "official-d-pr-974en", "official-d-pr-977en", "official-d-pr-979en", "official-d-pr-980en", "official-d-pr-982en","cfa-10188", "cfa-10444", "cfa-9685", "cfa-9687", "cfa-9688", "cfa-9689", "cfa-9690"]);
   const LOWER_VANGUARD_GRADE_GUARDIAN_SHIELD_CARD_IDS = new Set(["cfa-10672", "cfa-10673", "cfa-10674", "cfa-10675", "cfa-10676", "cfa-12346"]);
   const QUALIFYING_CRITICAL_GC_SHIELD_CARD_IDS = new Set(["cfa-10187", "cfa-9686", "cfa-9765", "cfa-9766", "cfa-9767", "cfa-9768"]);
   const ATTACKED_VANGUARD_INTERCEPT_SHIELD_CARD_IDS = new Set(["cfa-3909", "cfa-4353", "cfa-4483", "cfa-4534", "cfa-5184"]);
@@ -2917,7 +2918,8 @@
     const expected = "AUTO: When this unit is put on GC, if your opponent's attacking unit has attacked two or more times this turn, this unit gets shield +15000 until end of that battle. (Active if this battle is its second attack this turn or more)";
     return ability?.kind === "AUTO" && definition?.kind === "AUTO" && String(ability.cardId) === cardId &&
       SECOND_ATTACK_INTERCEPT_SHIELD_CARD_IDS.has(cardId) && definition.source?.patternId === "auto-gc-opponent-second-attack-shield-v1" &&
-      printed.toLowerCase() === expected.toLowerCase() && ability.trigger?.status === "recognized-trigger" &&
+      (printed.toLowerCase() === expected.toLowerCase() || (cardId.startsWith("official-") && definition.source?.cardTextVerification === "official-catalog-import-reviewed" &&
+        printed === "[AUTO]:When this unit is put on (GC), if your opponent's attacking unit has attacked two or more times this turn, this unit gets [Shield]+15000 until end of that battle.")) && ability.trigger?.status === "recognized-trigger" &&
       ability.trigger.eventType === "card.placed" && ability.trigger.subject === "source" &&
       JSON.stringify(ability.trigger.circles || []) === JSON.stringify(["guardian"]) && !(ability.costs || []).length &&
       JSON.stringify(ability.conditions || []) === JSON.stringify([{ type: "opponent-attacking-unit-attacked-at-least", count: 2 }]) &&
@@ -3026,7 +3028,8 @@
       event.subjectCardInstanceId === source?.uid && event.sourceCardInstanceId === source?.uid &&
       event.actingPlayerId === actorPlayerId && event.subjectControllerPlayerId === actorPlayerId &&
       (/^(?:rear-|accel-)/i.test(String(event.previousLocation || "")) ||
-        ((isExactLowerVanguardGradeGuardianShieldAbility(ability)||isExactQualifyingCriticalGcShieldAbility(ability)) && event.previousLocation === "hand")) &&
+        ((isExactLowerVanguardGradeGuardianShieldAbility(ability)||isExactQualifyingCriticalGcShieldAbility(ability)) && event.previousLocation === "hand") ||
+        (isExactSecondAttackInterceptShieldAbility(ability) && ability.definition?.source?.cardTextVerification==="official-catalog-import-reviewed" && event.previousLocation === "hand")) &&
       event.currentLocation === "guardian" && event.circle === "guardian" &&
       Boolean(event.battleId) && event.battleId === attack.battleId && attack.defenderSide === side &&
       (!isExactAttackedVanguardInterceptShieldAbility(ability) || (attack.targetZone === "vanguard" && attack.targetUid === player?.vanguard?.uid)) &&
