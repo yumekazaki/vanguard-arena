@@ -1561,7 +1561,8 @@
   function isExactBoostedCloseAbility(ability) {
     const cardId = String(ability?.cardId || ""), definition = ability?.definition;
     const text = String(definition?.printedText || ability?.printedText || "").replace(/\s+/g, " ").trim();
-    const printed = /^AUTO \[RC\]: At the end of the bat(?:t)?le this unit boosted, COST \[put this unit into (?:your )?soul\], choose one of your units, and it gets power \+(\d+) until end of turn\.$/i.exec(text);
+    const printed = /^AUTO \[RC\]: At the end of the bat(?:t)?le this unit boosted, COST \[put this unit into (?:your )?soul\], choose one of your units, and it gets power \+(\d+) until end of turn\.$/i.exec(text) ||
+      (cardId.startsWith("official-") && definition?.source?.cardTextVerification === "official-catalog-import-reviewed" && /^\[AUTO\]\(RC\):At the end of the battle this unit boosted, \[COST\]\[put this unit into soul\], choose one of your units, and it gets \[Power\]\+(2000) until end of turn\.$/.exec(text));
     const power = Number(printed?.[1]);
     return Boolean(cardId && /^\d+$/.test(String(ability?.id || "").split(":").at(-1)) &&
       ability?.id === definition?.id && ability.kind === "AUTO" && definition?.kind === "AUTO" && definition.cardId === cardId &&

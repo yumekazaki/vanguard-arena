@@ -74,7 +74,18 @@ function buildUnsupportedPatternQueue(cards) {
 
 function main(argv = process.argv.slice(2)) {
   const { loadCatalog } = require("./audit-ability-catalog.js");
-  const queue = buildUnsupportedPatternQueue(loadCatalog());
+  const runtime = argv.includes("--runtime") ? require("./runtime-catalog.js").loadRuntimeCatalog() : null;
+  const queue = buildUnsupportedPatternQueue(runtime ? runtime.cards : loadCatalog());
+  if (runtime) {
+    queue.catalogScope = runtime.inventory.scope;
+    queue.catalogDigest = runtime.inventory.catalogDigest;
+    queue.sourceDigests = runtime.inventory.sourceDigests;
+  }
+  const exact = argv.includes("--exact") ? queue.groups.flatMap(group=>group.variants.map(variant=>({
+    abilityKind:group.abilityKind,printedText:variant.printedText,occurrenceCount:variant.occurrences.length,
+    sampleAbilityIds:variant.occurrences.slice(0,5).map(item=>item.abilityId)
+  }))).sort((a,b)=>b.occurrenceCount-a.occurrenceCount||a.printedText.localeCompare(b.printedText)).slice(0,40) : null;
+  const extra = {...(runtime?{catalogScope:queue.catalogScope,catalogDigest:queue.catalogDigest}:{}),...(exact?{topExactUnsupported:exact}:{})};
   const topPatterns = queue.groups.slice(0, 20).map(group => ({
     abilityKind: group.abilityKind,
     candidatePattern: group.candidatePattern,
@@ -89,9 +100,9 @@ function main(argv = process.argv.slice(2)) {
   if (outputFlag >= 0) {
     const destination = path.resolve(argv[outputFlag + 1] || "unsupported-ability-patterns.json");
     fs.writeFileSync(destination, JSON.stringify(queue, null, 2) + "\n");
-    console.log(JSON.stringify({ output: destination, metrics: queue.metrics, topPatterns }, null, 2));
+    console.log(JSON.stringify({ output: destination, metrics: queue.metrics, topPatterns, ...extra }, null, 2));
   } else {
-    console.log(JSON.stringify({ metrics: queue.metrics, topPatterns }, null, 2));
+    console.log(JSON.stringify({ metrics: queue.metrics, topPatterns, ...extra }, null, 2));
   }
 }
 

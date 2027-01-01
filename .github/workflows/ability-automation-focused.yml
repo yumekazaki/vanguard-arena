@@ -1,13 +1,16 @@
 name: Ability automation focused checks
 on:
   pull_request:
-    branches: [codex/standard-ride-deck, automation/catalog-and-call-window-20261231]
+    branches: [codex/standard-ride-deck, automation/catalog-and-call-window-20261231, automation/official-import-guardian-batch-20261231]
     paths:
       - 'app.js'
       - 'ability-engine.js'
       - 'ability-server-reducer.js'
       - 'ability-official-import-core-batch.test.js'
       - 'ability-official-import-guardian-batch.test.js'
+      - 'ability-official-import-battle-batch.test.js'
+      - 'ability-official-import-named-vanguard-batch.test.js'
+      - 'scripts/unsupported-ability-patterns.js'
       - 'ability-definitions.js'
       - 'ability-call-over-pending-window.test.js'
       - 'scripts/runtime-catalog*.js'
@@ -34,6 +37,9 @@ jobs:
             /ability-server-reducer.js
             /ability-official-import-core-batch.test.js
             /ability-official-import-guardian-batch.test.js
+            /ability-official-import-battle-batch.test.js
+            /ability-official-import-named-vanguard-batch.test.js
+            /scripts/unsupported-ability-patterns.js
             /ability-definitions.js
             /ability-call-over-pending-window.test.js
             /scripts/runtime-catalog.js
@@ -47,11 +53,17 @@ jobs:
           node-version: '22'
       - run: node --check app.js
       - run: node --test scripts/runtime-catalog.test.js ability-call-over-pending-window.test.js
-      - run: node --test ability-official-import-core-batch.test.js ability-official-import-guardian-batch.test.js
+      - run: node --test ability-official-import-core-batch.test.js ability-official-import-guardian-batch.test.js ability-official-import-battle-batch.test.js ability-official-import-named-vanguard-batch.test.js
       - name: Audit full runtime card population
         run: |
           node scripts/audit-ability-catalog.js > runtime-catalog-audit.json
           node -e 'const r=require("./runtime-catalog-audit.json"); console.log(JSON.stringify({scope:r.catalogScope,base:r.inventory.baseCards,supplement:r.inventory.supplementCards,user:r.inventory.userCards,cards:r.cardRecords,blankText:r.inventory.blankTextCards,abilities:r.abilityBlocks,compiled:r.compiled,unsupported:r.unsupported,invalid:r.invalidCompiled.length},null,2))'
+      - name: Rank exact and related unsupported runtime ability families
+        run: node scripts/unsupported-ability-patterns.js --runtime --exact --output runtime-unsupported-abilities.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runtime-unsupported-abilities
+          path: runtime-unsupported-abilities.json
   full-regression:
     runs-on: ubuntu-latest
     timeout-minutes: 25
